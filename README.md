@@ -258,6 +258,8 @@ One command on either OS:
 
 * **Linux**: gcc or clang + GNU ld (binutils). Tested with gcc/binutils.
 * **FreeBSD**: stock `cc` (clang) + stock `ld` (LLD). Tested on FreeBSD 14.
+* **Non-x86 Linux** (e.g. riscv64): `clang` + `lld`; `CC` defaults to
+  `clang --target=x86_64-linux-gnu` there. Tested on riscv64 Debian 13.
 
 `build.sh` assembles with `cc -c` (the source uses `cpp` macros to compute
 absolute addresses without relocations), then links a flat binary at `0x7C00`

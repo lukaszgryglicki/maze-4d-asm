@@ -6,12 +6,20 @@
 # boot address; tries several linkers, then an ELF+objcopy fallback) ->
 # enforce the size limit -> pad to 1 MiB.
 #
+# On a non-x86 machine (e.g. riscv64) the native cc cannot assemble x86 code,
+# so CC defaults to clang targeting x86-64 there (linked by ld.lld).
+#
 # The 32256-byte (63-sector) limit: the boot sector loads NSECT=62 more
 # sectors after itself (63 * 512 = 32256).  If the binary outgrows it,
 # NSECT in maze4d.S must be raised together with this check.
 set -e
 cd "$(dirname "$0")"
-CC="${CC:-cc}"
+if [ -z "${CC:-}" ]; then
+    case "$(uname -m)" in
+        x86_64|amd64|i?86) CC=cc ;;
+        *) CC="clang --target=x86_64-linux-gnu" ;;
+    esac
+fi
 
 $CC -c -o maze4d.o maze4d.S
 
